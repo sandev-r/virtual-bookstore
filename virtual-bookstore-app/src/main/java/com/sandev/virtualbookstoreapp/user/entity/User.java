@@ -122,7 +122,6 @@ public class User implements UserDetails{
     @Override
     public boolean isEnabled() {
         return this.isAccountEnabled
-                && this.accountStatus == ACTIVE
-                && this.isEmailVerified;
+                && this.accountStatus == ACTIVE; // add user email verified for strict email verification to login.
     }
 }

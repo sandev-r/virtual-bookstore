@@ -41,7 +41,7 @@ public class SecurityConfig {
     private final JwtFilter jwtFilter;
 
     @Bean
-    public SecurityFilterChain springSecurityFilterChain(final HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(final HttpSecurity http) throws Exception {
         return http.
                 csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session ->  session.sessionCreationPolicy(STATELESS))
