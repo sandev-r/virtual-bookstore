@@ -22,8 +22,8 @@ public class JwtService {
     private Long REFRESH_TIME;
 
     public JwtService() throws Exception {
-        this.publicKey = KeyUtils.loadPublicKey("keys/local-only/public-key.pem");
-        this.privateKey = KeyUtils.loadPrivateKey("keys/local-only/private-key.pem");
+        this.publicKey = KeyUtils.loadPublicKey("keys/local-only/public_key.pem");
+        this.privateKey = KeyUtils.loadPrivateKey("keys/local-only/private_key.pem");
     }
 
     public String generateAccessToken(final String username){
