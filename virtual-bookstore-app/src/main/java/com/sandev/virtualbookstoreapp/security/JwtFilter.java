@@ -31,12 +31,13 @@ public class JwtFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
                                     @NonNull FilterChain filterChain) throws ServletException, IOException {
-        if(!shouldNotFilter(request)) {
-            filterChain.doFilter(request, response);
-        }
+//        if(!shouldNotFilter(request)) {
+//            filterChain.doFilter(request, response);
+//        } This cause me the error of unauthorized for each restricted api end points
         final String authHeader = request.getHeader(AUTHORIZATION);
         if(authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
+            return;
         }
         final String token =  authHeader.substring(7);
         try {
@@ -44,15 +45,16 @@ public class JwtFilter extends OncePerRequestFilter {
 
             if(username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 final UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                if(this.jwtService.isTokenValid(token, userDetails.getUsername())){
+                if (this.jwtService.isTokenValid(token, userDetails.getUsername())) {
                     final UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails,
                             null, userDetails.getAuthorities());
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             }
-        } catch (JwtException | org.springframework.security.core.userdetails.UsernameNotFoundException ignored) {
+        } catch (JwtException | org.springframework.security.core.userdetails.UsernameNotFoundException e) {
             // Leave the request unauthenticated; protected routes will be rejected by Spring Security.
+            System.out.println("❌ JWT VALIDATION FAILED: " + e.getMessage());
         }
         filterChain.doFilter(request,response);
     }

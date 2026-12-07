@@ -27,6 +27,7 @@ public enum ErrorCode {
     TOKEN_ALREADY_EXPIRED("TOKEN_ALREADY_EXPIRED","Token is expired" , BAD_REQUEST ),
     EMAIL_ALREADY_VERIFIED("EMAIL_ALREADY_VERIFIED", "Provide Email is already verified" , BAD_REQUEST ),
     BOOK_NOT_FOUND("BOOK_NOT_FOUND", "Book not found with this id %s", NOT_FOUND),
+    ACCESS_DENIED("ACCESS_DENIED", "Access Denied", FORBIDDEN),
     ;
 
 

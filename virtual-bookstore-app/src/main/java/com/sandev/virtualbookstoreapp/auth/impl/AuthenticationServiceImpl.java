@@ -48,7 +48,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                         request.getPassword()
                 )
         );
-
         final User user = (User) authentication.getPrincipal();
         final String accessToken = this.jwtService.generateAccessToken(user.getUsername());
         final String refreshToken = this.jwtService.generateRefreshToken(user.getUsername());

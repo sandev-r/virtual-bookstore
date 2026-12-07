@@ -14,6 +14,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -86,12 +87,23 @@ public class User implements UserDetails{
 
     @Override
     public @NonNull Collection<? extends GrantedAuthority> getAuthorities() {
-        if(CollectionUtils.isEmpty(roleList)){
+        if (CollectionUtils.isEmpty(roleList)) {
             return List.of();
         }
-        return roleList.stream()
-                .map(role -> new SimpleGrantedAuthority(role.getRoleName()))
-                .toList();
+
+        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+
+        for (Role role : roleList) {
+            // Add the Role (e.g., ROLE_ADMIN)
+            authorities.add(new SimpleGrantedAuthority(role.getRoleName()));
+
+            // Add the Permissions for this role (e.g., BOOK_READ, BOOK_WRITE)
+            role.getPermissionList().forEach(permission ->
+                    authorities.add(new SimpleGrantedAuthority(permission.name()))
+            );
+        }
+
+        return authorities;
     }
 
     @Override
