@@ -16,14 +16,19 @@ public class JwtService {
     private static final String TOKEN_TYPE = "token_type";
     private final PublicKey publicKey;
     private final PrivateKey privateKey;
-    @Value("${app.security.jwt.access-token-expiration}")
-    private Long EXPIRATION_TIME;
-    @Value("${app.security.jwt.refresh-token-expiration}")
-    private Long REFRESH_TIME;
+    private final Long EXPIRATION_TIME;
+    private final  Long REFRESH_TIME;
 
-    public JwtService() throws Exception {
+    public JwtService(
+            @Value("${app.security.jwt.access-token-expiration}")
+            Long EXPIRATION_TIME,
+            @Value("${app.security.jwt.refresh-token-expiration}")
+            Long REFRESH_TIME
+    ) throws Exception {
         this.publicKey = KeyUtils.loadPublicKey("keys/local-only/public_key.pem");
         this.privateKey = KeyUtils.loadPrivateKey("keys/local-only/private_key.pem");
+        this.EXPIRATION_TIME = EXPIRATION_TIME;
+        this.REFRESH_TIME = REFRESH_TIME;
     }
 
     public String generateAccessToken(final String username){
