@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - Virtual Bookstore</title>
     <style>
-        /* CSS Variables (Matched to your login page) */
         :root {
             --bg-color: #f4f5f7;
             --sidebar-bg: #1e232d;
@@ -41,7 +40,6 @@
             transition: background-color 0.3s ease;
         }
 
-        /* Sidebar */
         .sidebar {
             width: 260px;
             background-color: var(--sidebar-bg);
@@ -81,14 +79,12 @@
             border-left: 3px solid var(--sidebar-active);
         }
 
-        /* Main Content */
         .main-content {
             flex: 1;
             display: flex;
             flex-direction: column;
         }
 
-        /* Top Header */
         .top-header {
             height: 70px;
             background-color: var(--card-bg);
@@ -124,9 +120,8 @@
             color: white;
         }
 
-        /* Dashboard Grid */
         .dashboard-container { padding: 30px; }
-        
+
         .welcome-banner {
             background: linear-gradient(135deg, #3b82f6, #2563eb);
             color: white;
@@ -157,7 +152,6 @@
         .stat-card h3 { font-size: 14px; color: var(--text-muted); font-weight: 500; margin-bottom: 10px; }
         .stat-card .value { font-size: 28px; font-weight: 700; color: var(--text-main); }
 
-        /* Recent Activity Table */
         .recent-activity {
             background-color: var(--card-bg);
             border-radius: 12px;
@@ -191,153 +185,137 @@
             font-size: 12px;
             font-weight: 600;
         }
-
     </style>
 </head>
 <body>
 
-    <!-- Sidebar -->
-    <aside class="sidebar">
-        <div class="sidebar-brand">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            Bookstore Admin
+<aside class="sidebar">
+    <div class="sidebar-brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Bookstore Admin
+    </div>
+
+    <a href="/admin/dashboard" class="nav-item active">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        Dashboard
+    </a>
+    <a href="/admin/books" class="nav-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Manage Books
+    </a>
+    <a href="#" class="nav-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Manage Users
+    </a>
+</aside>
+
+<main class="main-content">
+    <header class="top-header">
+        <div class="header-title">Overview</div>
+        <div class="user-profile">
+            <span style="font-size: 14px; font-weight: 500;" id="admin-email">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
         </div>
-        
-        <a href="/admin/dashboard" class="nav-item active">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-            Dashboard
-        </a>
-        <a href="#" class="nav-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            Manage Books
-        </a>
-        <a href="#" class="nav-item">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Manage Users
-        </a>
-    </aside>
+    </header>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <!-- Header -->
-        <header class="top-header">
-            <div class="header-title">Overview</div>
-            <div class="user-profile">
-                <span style="font-size: 14px; font-weight: 500;" id="admin-email">Loading...</span>
-                <button class="logout-btn" onclick="logout()">Logout</button>
-            </div>
-        </header>
-
-        <!-- Dashboard Body -->
-        <div class="dashboard-container">
-            
-            <div class="welcome-banner">
-                <h2>Welcome back, Admin!</h2>
-                <p>Here is what's happening with your bookstore today.</p>
-            </div>
-
-            <!-- Stats Grid -->
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <h3>Total Books</h3>
-                    <div class="value">1,248</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Registered Users</h3>
-                    <div class="value">8,542</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Pending Orders</h3>
-                    <div class="value">42</div>
-                </div>
-                <div class="stat-card">
-                    <h3>Revenue (This Month)</h3>
-                    <div class="value">$12,450</div>
-                </div>
-            </div>
-
-            <!-- Recent Activity Table -->
-            <div class="recent-activity">
-                <h3>Recent Orders</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Order ID</th>
-                            <th>Customer</th>
-                            <th>Book</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>#ORD-001</td>
-                            <td>John Doe</td>
-                            <td>Spring Boot in Action</td>
-                            <td><span class="status-badge">Completed</span></td>
-                        </tr>
-                        <tr>
-                            <td>#ORD-002</td>
-                            <td>Jane Smith</td>
-                            <td>Clean Architecture</td>
-                            <td><span class="status-badge" style="background: #fef3c7; color: #92400e;">Processing</span></td>
-                        </tr>
-                        <tr>
-                            <td>#ORD-003</td>
-                            <td>Mike Johnson</td>
-                            <td>Effective Java</td>
-                            <td><span class="status-badge">Completed</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
+    <div class="dashboard-container">
+        <div class="welcome-banner">
+            <h2>Welcome back, Admin!</h2>
+            <p>Here is what's happening with your bookstore today.</p>
         </div>
-    </main>
 
-    <!-- Security & API Script -->
-    <script>
-        // 1. Check if the user is actually logged in
-        const token = localStorage.getItem('adminToken');
-        
-        if (!token) {
-            // If no token exists, immediately redirect to login page
-            window.location.href = '/admin/login-page';
-        }
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Books</h3>
+                <div class="value" id="stat-total-books">1,248</div>
+            </div>
+            <div class="stat-card">
+                <h3>Registered Users</h3>
+                <div class="value">8,542</div>
+            </div>
+            <div class="stat-card">
+                <h3>Pending Orders</h3>
+                <div class="value">42</div>
+            </div>
+            <div class="stat-card">
+                <h3>Revenue (This Month)</h3>
+                <div class="value">$12,450</div>
+            </div>
+        </div>
 
-        // 2. Fetch data securely from the backend
-        async function loadAdminData() {
-            try {
-                const response = await fetch('/admin/me', {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': 'Bearer ' + token,
-                        'Content-Type': 'application/json'
-                    }
-                });
+        <div class="recent-activity">
+            <h3>Recent Orders</h3>
+            <table>
+                <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Book</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>#ORD-001</td>
+                    <td>John Doe</td>
+                    <td>Spring Boot in Action</td>
+                    <td><span class="status-badge">Completed</span></td>
+                </tr>
+                <tr>
+                    <td>#ORD-002</td>
+                    <td>Jane Smith</td>
+                    <td>Clean Architecture</td>
+                    <td><span class="status-badge" style="background: #fef3c7; color: #92400e;">Processing</span></td>
+                </tr>
+                <tr>
+                    <td>#ORD-003</td>
+                    <td>Mike Johnson</td>
+                    <td>Effective Java</td>
+                    <td><span class="status-badge">Completed</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
 
-                if (response.ok) {
-                    const data = await response.text();
-                    // We will just update the header with the API response
-                    document.getElementById('admin-email').textContent = "Authenticated Admin";
-                    console.log("Backend says:", data);
-                } else if (response.status === 401 || response.status === 403) {
-                    // Token expired or invalid
-                    logout();
+<script>
+    const token = localStorage.getItem('adminToken');
+
+    if (!token) {
+        window.location.href = '/admin/login';
+    }
+
+    async function loadAdminData() {
+        try {
+            // Updated to /api/admin/me
+            const response = await fetch('/api/admin/me', {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
                 }
-            } catch (error) {
-                console.error("Failed to fetch admin data", error);
+            });
+
+            if (response.ok) {
+                const data = await response.text();
+                document.getElementById('admin-email').textContent = "Authenticated Admin";
+                console.log("Backend says:", data);
+            } else if (response.status === 401 || response.status === 403) {
+                logout();
             }
+        } catch (error) {
+            console.error("Failed to fetch admin data", error);
         }
+    }
 
-        // 3. Logout function
-        function logout() {
-            localStorage.removeItem('adminToken');
-            localStorage.removeItem('refreshToken');
-            window.location.href = '/admin/login-page';
-        }
+    function logout() {
+        localStorage.removeItem('adminToken');
+        localStorage.removeItem('refreshToken');
+        window.location.href = '/admin/login';
+    }
 
-        // Call the API when the page loads
-        loadAdminData();
-    </script>
+    loadAdminData();
+</script>
 </body>
 </html>

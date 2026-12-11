@@ -23,16 +23,5 @@ public class AdminController {
     @GetMapping("/me")
     public ResponseEntity<String> me() {
         return ResponseEntity.ok("Dash Board: !me");
-    }
-
-    @GetMapping("/login")
-    public String showAdminLoginPage() {
-        return "admin/login";
-    }
-
-    // 4. The endpoint that serves the page AFTER login
-    @GetMapping("/dashboard")
-    public String showAdminDashboard() {
-        return "admin/dashboard";
-    }
+    }   
 }
