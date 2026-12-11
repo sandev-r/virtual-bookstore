@@ -15,12 +15,10 @@ import org.springframework.web.bind.annotation.*;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthenticationService authenticationService;
-
-    // --- API ENDPOINTS (JSON) ---
 
     @PostMapping("/login")
     @ResponseBody
@@ -43,26 +41,15 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public String registerUser(
-            @Valid @ModelAttribute("registrationRequest") RegistrationRequest registrationRequest,
-            BindingResult bindingResult,
-            Model model) {
-
-        // 1. If validation fails (e.g., passwords don't match, invalid email), stay on the page
-        if (bindingResult.hasErrors()) {
-            return "user/register";
-        }
-
+    @ResponseBody
+    public ResponseEntity<Void> registerUser(@Valid @RequestBody RegistrationRequest registrationRequest) {
         try {
-            // 2. Call your service to save the user
             this.authenticationService.register(registrationRequest);
-        } catch (Exception e) {
-            // 3. Catch exceptions (like "Email already exists")
-            model.addAttribute("error", e.getMessage());
-            return "user/register";
-        }
+            return new ResponseEntity<>(HttpStatus.CREATED);
 
-        // 4. On success, redirect to the login page
-        return "redirect:/auth/login?success";
+        } catch (Exception e) {
+            // 3. On failure (e.g., Email already exists), return 400 Bad Request
+            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+        }
     }
 }

@@ -1,7 +1,5 @@
 package com.sandev.virtualbookstoreapp.security;
 
-import com.sandev.virtualbookstoreapp.user.entity.RoleName;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -12,6 +10,8 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import static jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN;
+import static jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED;
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
 @Configuration
@@ -42,8 +42,7 @@ public class SecurityConfig {
             "/index.html",
             "/admin/login",
             "/error",
-            "/admin/login-page",
-            "/admin/dashboard",
+            "/api/admin/login",
             "/favicon.ico"
     };
     private final JwtFilter jwtFilter;
@@ -56,7 +55,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
                         .requestMatchers(PUBLIC_URLS)
                         .permitAll()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest()
                         .authenticated()
                 )
@@ -65,18 +64,23 @@ public class SecurityConfig {
                         .authenticationEntryPoint((request, response, authException) -> {
                             String uri = request.getRequestURI();
 
-                            // If they try to access an Admin page without logging in
-                            if (uri.startsWith("/admin/") && !uri.equals("/admin/login-page")) {
-                                response.sendRedirect("/admin/login-page");
+                            // REST APIs should NEVER redirect. Always return 401 JSON.
+                            if (uri.startsWith("/api/")) {
+                                response.sendError(SC_UNAUTHORIZED, "Unauthorized: Authentication required.");
+                                return;
                             }
-                            // If they try to access a User page without logging in
-                            else if (uri.startsWith("/auth/") && !uri.equals("/auth/login") && !uri.equals("/auth/register")) {
-                                response.sendRedirect("/auth/login");
+
+                            // If you have any non-API HTML pages left (e.g., Thymeleaf admin panel)
+                            if (uri.startsWith("/admin/") && !uri.equals("/admin/login")) {
+                                response.sendRedirect("/admin/login");
                             }
-                            // For APIs or other paths, return standard 401 JSON
                             else {
-                                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
+                                response.sendError(SC_UNAUTHORIZED, "Unauthorized");
                             }
+                        })
+                        .accessDeniedHandler((request, response, accessDeniedException) -> {
+                            // Handles 403 Forbidden (e.g., a USER trying to access ADMIN API)
+                            response.sendError(SC_FORBIDDEN, "Forbidden: You do not have permission to access this resource.");
                         })
                 )
                 .build();
