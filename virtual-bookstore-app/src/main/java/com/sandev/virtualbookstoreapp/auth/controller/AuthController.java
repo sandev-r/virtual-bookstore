@@ -8,12 +8,12 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-@Controller
+import java.util.Map;
+
+@RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -24,20 +24,6 @@ public class AuthController {
     @ResponseBody
     public ResponseEntity<AuthenticationResponse> login(@Valid @RequestBody LoginRequest authenticationRequest) {
         return new ResponseEntity<>(this.authenticationService.login(authenticationRequest), HttpStatus.OK);
-    }
-
-    // --- WEB ENDPOINTS (HTML / Thymeleaf) ---
-
-    @GetMapping("/login")
-    public String showUserLoginPage() {
-        return "user/login";
-    }
-
-    @GetMapping("/register")
-    public String showUserRegisterPage(Model model) {
-        // Pass a new empty DTO to the template so Thymeleaf doesn't crash
-        model.addAttribute("registrationRequest", new RegistrationRequest());
-        return "user/register";
     }
 
     @PostMapping("/register")
@@ -51,5 +37,10 @@ public class AuthController {
             // 3. On failure (e.g., Email already exists), return 400 Bad Request
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<Map<String,String>> getCurrentUser(Authentication authentication) {
+        return ResponseEntity.ok(Map.of("name", authentication.getName()));
     }
 }

@@ -285,19 +285,19 @@
         // If you don't have one yet, this will gracefully fail, and the UI will still load.
         async function loadUserProfile() {
             try {
-                const response = await fetch('/auth/me', {
+                const response = await fetch('/api/auth/me', {
                     method: 'GET',
                     headers: {
-                        'Authorization': 'Bearer ' + token
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json'
                     }
                 });
 
                 if (response.ok) {
                     const data = await response.json();
-                    // Update the greeting if your DTO returns the user's name/email
-                    document.getElementById('user-greeting').textContent = "Welcome, " + (data.firstName || data.email || "Reader");
+                    document.getElementById('user-greeting').textContent = 'Welcome, ' + data.name + '!';
                 } else if (response.status === 401 || response.status === 403) {
-                    logout(); // Token expired
+                    logout();
                 }
             } catch (e) {
                 console.error("Could not fetch profile", e);

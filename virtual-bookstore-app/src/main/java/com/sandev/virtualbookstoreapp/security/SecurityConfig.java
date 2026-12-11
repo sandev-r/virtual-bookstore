@@ -22,6 +22,8 @@ public class SecurityConfig {
     public static final String[] PUBLIC_URLS = {
             "/auth/login",
             "/auth/register",
+            "/api/auth/login",
+            "/api/auth/register",
             "/dashboard",
             "/auth/refresh",
             "/auth/resend-verification-email",
@@ -41,8 +43,10 @@ public class SecurityConfig {
             "/",
             "/index.html",
             "/admin/login",
-            "/error",
+            "/admin/dashboard",
+            "/admin/books",
             "/api/admin/login",
+            "/error",
             "/favicon.ico"
     };
     private final JwtFilter jwtFilter;
