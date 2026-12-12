@@ -8,6 +8,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><text y=%2214%22 font-size=%2214%22>📚</text></svg>">
     <style>
         .book-card {
             transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -100,6 +102,20 @@
             </form>
         </div>
     </div>
+
+    <!-- Category-Based Recommendations Section -> Calls GET /api/books/recommendations -->
+    <section id="recommendationsSection" class="mb-5 d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="h4 fw-semibold mb-0">
+                    <i class="bi bi-stars text-warning me-1"></i>Recommended for You
+                </h2>
+                <p class="text-body-secondary small mb-0">Unread books from categories in your purchase history</p>
+            </div>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" id="recommendationsGrid"></div>
+        <hr class="mt-5">
+    </section>
 
     <!-- Section Header -->
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -265,7 +281,7 @@
 <!-- Bootstrap 5.3 JS Bundle -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Security, Catalog, Reviews, Cart & Orders Script -->
+<!-- Security, Catalog, Recommendations, Reviews, Cart & Orders Script -->
 <script>
     // Sync Bootstrap theme with system dark/light preference
     const applySystemTheme = () => {
@@ -318,6 +334,55 @@
             }
         } catch (e) {
             console.error("Could not fetch profile", e);
+        }
+    }
+
+    // 2b. Load Category-Based Recommendations -> GET /api/books/recommendations
+    async function loadRecommendations() {
+        try {
+            const res = await fetch('/api/books/recommendations?limit=4', {
+                headers: authHeaders(false)
+            });
+            if (!res.ok) return;
+
+            const books = await res.json();
+            const section = document.getElementById('recommendationsSection');
+            const grid = document.getElementById('recommendationsGrid');
+
+            if (!books || books.length === 0) {
+                section.classList.add('d-none');
+                return;
+            }
+
+            section.classList.remove('d-none');
+            grid.innerHTML = books.map(book => `
+                <div class="col">
+                    <div class="card h-100 book-card border-primary-subtle shadow-sm rounded-3 overflow-hidden">
+                        <div class="book-cover bg-body-secondary d-flex align-items-center justify-content-center position-relative text-body-secondary"
+                             onclick="openBookDetails('${book.id}')">
+                            ${book.category
+                ? `<span class="badge text-bg-primary position-absolute top-0 start-0 m-2 shadow-sm">${escapeHtml(book.category)}</span>`
+                : ''}
+                            <i class="bi bi-journal-bookmark fs-1"></i>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title fw-semibold mb-1 book-title-link" onclick="openBookDetails('${book.id}')">
+                                ${escapeHtml(book.title)}
+                            </h6>
+                            <p class="card-text text-body-secondary small mb-3">${escapeHtml(book.author)}</p>
+                            <div class="mt-auto">
+                                <div class="fs-5 fw-bold text-primary mb-2">$${Number(book.price || 0).toFixed(2)}</div>
+                                <button class="btn btn-dark w-100 btn-sm py-2 fw-medium"
+                                        onclick="addToCart('${book.id}')">
+                                    <i class="bi bi-cart-plus me-1"></i>Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        } catch (e) {
+            console.error('Failed to load recommendations', e);
         }
     }
 
@@ -720,6 +785,7 @@
                 cartOffcanvas.hide();
                 showToast(`Order placed! Total: $${Number(order.totalAmount || 0).toFixed(2)}`);
                 loadBooks(currentPage);
+                loadRecommendations();
                 openOrderHistory();
             } else {
                 const err = await res.json().catch(() => ({}));
@@ -834,6 +900,7 @@
     loadUserProfile();
     loadBooks(0);
     loadCart();
+    loadRecommendations();
 </script>
 </body>
 </html>

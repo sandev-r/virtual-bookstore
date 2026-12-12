@@ -48,7 +48,10 @@ public class SecurityConfig {
             "/admin/books",
             "/api/admin/login",
             "/error",
-            "/favicon.ico"
+            "/favicon.ico",
+            "/css/**",
+            "/js/**",
+            "/images/**"
     };
     private final JwtFilter jwtFilter;
 

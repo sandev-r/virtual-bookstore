@@ -5,6 +5,8 @@ import com.sandev.virtualbookstoreapp.book.dto.response.BookResponseDTO;
 import com.sandev.virtualbookstoreapp.book.dto.response.PageResponseDTO;
 import org.springframework.data.domain.Pageable;
 
+import java.util.List;
+
 public interface BookService {
 
     // Pagination & Filtering
@@ -17,4 +19,7 @@ public interface BookService {
     BookResponseDTO updateBook(String id, BookRequestDTO requestDTO);
     BookResponseDTO updateStock(String id, Integer newQuantity);
     void deleteBook(String id);
+
+    // Recommendations
+    List<BookResponseDTO> getRecommendedBooks(String userEmail, int limit);
 }
