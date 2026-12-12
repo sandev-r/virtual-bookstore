@@ -7,8 +7,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/books")
@@ -41,7 +45,15 @@ public class BookController {
         Pageable pageable = PageRequest.of(page, size);
         return ResponseEntity.ok(bookService.searchBooks(keyword, category, minPrice, maxPrice, pageable));
     }
-
+    @GetMapping("/recommendations")
+    public ResponseEntity<List<BookResponseDTO>> getRecommendedBooks(
+            Authentication authentication,
+            @RequestParam(defaultValue = "4") int limit) {
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        return ResponseEntity.ok(bookService.getRecommendedBooks(authentication.getName(), limit));
+    }
     @GetMapping("/{id}")
     public ResponseEntity<BookResponseDTO> getBookById(@PathVariable String id) {
         return ResponseEntity.ok(bookService.getBookById(id));

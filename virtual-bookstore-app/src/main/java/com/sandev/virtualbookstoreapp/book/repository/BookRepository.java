@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collection;
+import java.util.List;
+
 @Repository
 public interface BookRepository extends JpaRepository<Book, String> {
 
@@ -23,6 +26,19 @@ public interface BookRepository extends JpaRepository<Book, String> {
             @Param("category") String category,
             @Param("minPrice") Double minPrice,
             @Param("maxPrice") Double maxPrice,
+            Pageable pageable
+    );
+
+    @Query("""
+    SELECT b FROM Book b
+    WHERE LOWER(b.category) IN :categories
+      AND b.id NOT IN :purchasedBookIds
+      AND b.stockQuantity > 0
+    ORDER BY b.createdDate DESC
+""")
+    List<Book> findRecommendedBooks(
+            @Param("categories") Collection<String> categories,
+            @Param("purchasedBookIds") Collection<String> purchasedBookIds,
             Pageable pageable
     );
 }
