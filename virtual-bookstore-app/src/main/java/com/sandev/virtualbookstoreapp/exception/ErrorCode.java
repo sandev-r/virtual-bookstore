@@ -28,7 +28,9 @@ public enum ErrorCode {
     EMAIL_ALREADY_VERIFIED("EMAIL_ALREADY_VERIFIED", "Provide Email is already verified" , BAD_REQUEST ),
     BOOK_NOT_FOUND("BOOK_NOT_FOUND", "Book not found with this id %s", NOT_FOUND),
     ACCESS_DENIED("ACCESS_DENIED", "Access Denied", FORBIDDEN),
-    VALIDATION_FAILED("VALIDATION_FAILED", "Stock quantity cannot be negative", BAD_REQUEST);
+    VALIDATION_FAILED("VALIDATION_FAILED", "Stock quantity cannot be negative", BAD_REQUEST),
+    BAD_REQUEST_BOOK("BAD_REQUEST_BOOK","Book request Error", BAD_REQUEST)
+    ;
 
 
 
