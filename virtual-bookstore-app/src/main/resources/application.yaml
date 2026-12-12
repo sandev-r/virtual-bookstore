@@ -38,3 +38,9 @@ app:
     jwt:
       access-token-expiration: 86400000
       refresh-token-expiration: 604800000
+
+stripe:
+  secret:
+    key: ${STRIPE_SECRET_KEY}
+  publishable:
+    key: ${STRIPE_PUBLISHABLE_KEY}

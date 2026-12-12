@@ -29,7 +29,13 @@ public enum ErrorCode {
     BOOK_NOT_FOUND("BOOK_NOT_FOUND", "Book not found with this id %s", NOT_FOUND),
     ACCESS_DENIED("ACCESS_DENIED", "Access Denied", FORBIDDEN),
     VALIDATION_FAILED("VALIDATION_FAILED", "Stock quantity cannot be negative", BAD_REQUEST),
-    BAD_REQUEST_BOOK("BAD_REQUEST_BOOK","Book request Error", BAD_REQUEST)
+    BAD_REQUEST_BOOK("BAD_REQUEST_BOOK","Book request Error", BAD_REQUEST),
+    ORDER_NOT_FOUND("ORDER_NOT_FOUND","Order not found", NOT_FOUND),
+    UNAUTHORIZED_ORDER_ACCESS("UNAUTHORIZED_ORDER_ACCESS","Unauthorized user cannot access order", UNAUTHORIZED),
+    ORDER_ALREADY_PROCESSED("ORDER_ALREADY_PROCESSED","Order is being already processed", BAD_REQUEST),
+    STRIPE_SESSION_ERROR("STRIPE_SESSION_ERROR","Stripe session ended", EARLY_HINTS),
+    PAYMENT_NOT_COMPLETED("PAYMENT_NOT_COMPLETED", "Payment yet not completed try again", NOT_ACCEPTABLE),
+    STRIPE_VERIFICATION_FAILED("STRIPE_VERIFICATION_FAILED", "Stripe verification failed", NOT_ACCEPTABLE)
     ;
 
 
