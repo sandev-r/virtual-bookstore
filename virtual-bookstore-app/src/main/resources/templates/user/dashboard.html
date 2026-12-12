@@ -281,7 +281,7 @@
 <!-- Bootstrap 5.3 JS Bundle -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Security, Catalog, Recommendations, Reviews, Cart & Orders Script -->
+<!-- Security, Catalog, Recommendations, Reviews, Cart, Stripe Checkout & Orders Script -->
 <script>
     // Sync Bootstrap theme with system dark/light preference
     const applySystemTheme = () => {
@@ -305,7 +305,7 @@
     const detailsModal = new bootstrap.Modal(document.getElementById('bookDetailsModal'));
     const orderHistoryModal = new bootstrap.Modal(document.getElementById('orderHistoryModal'));
     const cartOffcanvas = bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('cartOffcanvas'));
-    const cartToast = bootstrap.Toast.getOrCreateInstance(document.getElementById('cartToast'), { delay: 2400 });
+    const cartToast = bootstrap.Toast.getOrCreateInstance(document.getElementById('cartToast'), { delay: 2800 });
 
     function authHeaders(json = false) {
         const headers = { 'Authorization': 'Bearer ' + token };
@@ -766,13 +766,31 @@
         document.getElementById('cartAlert').classList.add('d-none');
     }
 
-    // 7. Atomic Checkout & Order History -> /api/orders
+    // 7. Stripe Sandbox Checkout, Callback Verification & Order History
+    async function redirectToStripePayment(orderId) {
+        const payRes = await fetch(`/api/payments/create/${encodeURIComponent(orderId)}`, {
+            method: 'POST',
+            headers: authHeaders(false)
+        });
+
+        if (payRes.ok) {
+            const { checkoutUrl } = await payRes.json();
+            if (checkoutUrl) {
+                window.location.href = checkoutUrl;
+                return;
+            }
+        }
+        showToast('Order saved as PENDING. You can complete payment from My Orders.');
+        openOrderHistory();
+    }
+
     async function proceedToCheckout() {
         const btn = document.getElementById('checkoutBtn');
         btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Processing...';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Redirecting to Stripe...';
 
         try {
+            // Step 1: Create PENDING order and reserve stock
             const res = await fetch('/api/orders/checkout', {
                 method: 'POST',
                 headers: authHeaders(false)
@@ -783,10 +801,10 @@
                 hideCartError();
                 renderCart({ items: [], totalItems: 0, subtotal: 0 });
                 cartOffcanvas.hide();
-                showToast(`Order placed! Total: $${Number(order.totalAmount || 0).toFixed(2)}`);
                 loadBooks(currentPage);
-                loadRecommendations();
-                openOrderHistory();
+
+                // Step 2: Create Stripe Checkout Session & redirect to sandbox
+                await redirectToStripePayment(order.orderId);
             } else {
                 const err = await res.json().catch(() => ({}));
                 showCartError(err.message || 'Checkout failed due to stock availability. Please review your cart.');
@@ -796,6 +814,37 @@
         } finally {
             btn.innerHTML = '<i class="bi bi-bag-check me-1"></i>Proceed to Checkout';
             btn.disabled = document.getElementById('cartBadge').textContent === '0';
+        }
+    }
+
+    // Handle Stripe redirect callback (?session_id=...&order_id=... or ?payment_cancelled=true)
+    async function handleStripeReturn() {
+        const params = new URLSearchParams(window.location.search);
+        const sessionId = params.get('session_id');
+        const orderId = params.get('order_id');
+        const cancelled = params.get('payment_cancelled');
+
+        if (sessionId && orderId) {
+            window.history.replaceState({}, document.title, '/dashboard');
+            try {
+                const res = await fetch(
+                    `/api/payments/callback/verify?orderId=${encodeURIComponent(orderId)}&sessionId=${encodeURIComponent(sessionId)}`,
+                    { method: 'POST', headers: authHeaders(false) }
+                );
+                if (res.ok) {
+                    showToast('Payment verified! Order status updated to PAID.');
+                    loadRecommendations();
+                } else {
+                    showToast('Could not verify payment. Please check My Orders.');
+                }
+            } catch (e) {
+                console.error('Stripe callback verification failed', e);
+            }
+            openOrderHistory();
+        } else if (cancelled) {
+            window.history.replaceState({}, document.title, '/dashboard');
+            showToast('Payment cancelled. Your order remains PENDING in My Orders.');
+            openOrderHistory();
         }
     }
 
@@ -829,9 +878,15 @@
             body.innerHTML = orders.map(order => {
                 const shortId = order.orderId ? order.orderId.substring(0, 8).toUpperCase() : 'ORDER';
                 const placedDate = order.createdAt ? new Date(order.createdAt).toLocaleString() : '';
-                const statusBadgeClass = order.status === 'CANCELLED'
-                    ? 'bg-danger-subtle text-danger-emphasis'
-                    : 'bg-success-subtle text-success-emphasis';
+                const status = order.status || 'PENDING';
+                const isPaid = status === 'PAID' || status === 'COMPLETED';
+                const isPending = status === 'PENDING';
+
+                const statusBadgeClass = isPaid
+                    ? 'bg-success-subtle text-success-emphasis'
+                    : isPending
+                        ? 'bg-warning-subtle text-warning-emphasis'
+                        : 'bg-danger-subtle text-danger-emphasis';
 
                 return `
                     <div class="card mb-3 border shadow-sm">
@@ -841,8 +896,14 @@
                                 <span class="text-body-secondary small ms-2">${escapeHtml(placedDate)}</span>
                             </div>
                             <div class="d-flex align-items-center gap-2">
-                                <span class="badge ${statusBadgeClass}">${escapeHtml(order.status || 'COMPLETED')}</span>
+                                <span class="badge ${statusBadgeClass}">${escapeHtml(status)}</span>
                                 <span class="fw-bold text-primary">$${Number(order.totalAmount || 0).toFixed(2)}</span>
+                                ${isPending
+                    ? `<button type="button" class="btn btn-primary btn-sm py-0 px-2"
+                                               onclick="redirectToStripePayment('${order.orderId}')">
+                                           Pay Now
+                                       </button>`
+                    : ''}
                             </div>
                         </div>
                         <ul class="list-group list-group-flush">
@@ -901,6 +962,7 @@
     loadBooks(0);
     loadCart();
     loadRecommendations();
+    handleStripeReturn();
 </script>
 </body>
 </html>

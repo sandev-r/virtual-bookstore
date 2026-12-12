@@ -46,7 +46,7 @@ public class OrderServiceImpl implements OrderService {
 
         Order order = Order.builder()
                 .user(cart.getUser())
-                .status(OrderStatus.COMPLETED)
+                .status(OrderStatus.PENDING)
                 .totalAmount(BigDecimal.ZERO)
                 .build();
 
