@@ -5,17 +5,16 @@ import com.sandev.virtualbookstoreapp.auth.dto.request.LoginRequest;
 import com.sandev.virtualbookstoreapp.auth.dto.response.AuthenticationResponse;
 import com.sandev.virtualbookstoreapp.auth.service.AuthenticationService;
 import com.sandev.virtualbookstoreapp.exception.BusinessException;
-import com.sandev.virtualbookstoreapp.exception.ErrorCode;
+import com.sandev.virtualbookstoreapp.user.entity.User;
 import com.sandev.virtualbookstoreapp.user.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
-import java.nio.file.AccessDeniedException;
+import static com.sandev.virtualbookstoreapp.exception.ErrorCode.ACCESS_DENIED;
 
 @Service
 @RequiredArgsConstructor
@@ -29,14 +28,14 @@ public class AdminServiceImpl implements AdminService {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword())
         );
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        User user = (User) authentication.getPrincipal();
 
-        if (userDetails.getAuthorities().stream()
+        if (user.getAuthorities().stream()
                 .noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
-            throw new BusinessException(ErrorCode.ACCESS_DENIED);
+            throw new BusinessException(ACCESS_DENIED);
         }
 
-        return this.authenticationService.login(new LoginRequest(request.getEmail(), request.getPassword()));
+        return this.authenticationService.generateTokens(user);
     }
 
     @Override
