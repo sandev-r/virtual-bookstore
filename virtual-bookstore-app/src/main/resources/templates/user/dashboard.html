@@ -4,318 +4,337 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Library - Virtual Bookstore</title>
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
-        /* CSS Variables (Matched to your login page) */
-        :root {
-            --bg-color: #f4f5f7;
-            --card-bg: #ffffff;
-            --text-main: #111827;
-            --text-muted: #6b7280;
-            --border-color: #e5e7eb;
-            --primary: #1e232d;
-            --primary-hover: #2d3748;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            --danger: #ef4444;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-color: #0f1115;
-                --card-bg: #1c1f26;
-                --text-main: #f9fafb;
-                --text-muted: #9ca3af;
-                --border-color: #374151;
-                --primary: #3b82f6; 
-                --primary-hover: #2563eb;
-                --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-            }
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            min-height: 100vh;
-            transition: background-color 0.3s ease;
-        }
-
-        /* Top Navigation */
-        .navbar {
-            background-color: var(--card-bg);
-            border-bottom: 1px solid var(--border-color);
-            padding: 0 40px;
-            height: 70px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--shadow);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .navbar-brand {
-            font-size: 20px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--text-main);
-            text-decoration: none;
-        }
-
-        .navbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .user-greeting {
-            font-size: 14px;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .logout-btn {
-            background-color: transparent;
-            color: var(--danger);
-            border: 1px solid var(--danger);
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 14px;
-            transition: all 0.2s;
-        }
-
-        .logout-btn:hover {
-            background-color: var(--danger);
-            color: white;
-        }
-
-        /* Main Container */
-        .container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-
-        /* Hero Section */
-        .hero {
-            background: linear-gradient(135deg, #1e232d, #374151);
-            color: white;
-            padding: 40px;
-            border-radius: 16px;
-            margin-bottom: 40px;
-            box-shadow: var(--shadow);
-        }
-
-        .hero h1 { font-size: 32px; margin-bottom: 10px; }
-        .hero p { color: #9ca3af; font-size: 16px; }
-
-        /* Books Grid */
-        .section-title {
-            font-size: 22px;
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
-
-        .books-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 24px;
-        }
-
         .book-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: var(--shadow);
-            transition: transform 0.2s ease;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-
         .book-card:hover {
-            transform: translateY(-5px);
+            transform: translateY(-4px);
         }
-
         .book-cover {
-            height: 180px;
-            background-color: var(--border-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-muted);
-        }
-
-        .book-info {
-            padding: 20px;
-        }
-
-        .book-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: var(--text-main);
-        }
-
-        .book-author {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-bottom: 15px;
-        }
-
-        .book-price {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 15px;
-        }
-
-        .btn-buy {
-            width: 100%;
-            padding: 10px;
-            background-color: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-weight: 500;
+            height: 175px;
             cursor: pointer;
-            transition: background-color 0.2s;
         }
-
-        .btn-buy:hover {
-            background-color: var(--primary-hover);
+        .book-title-link {
+            cursor: pointer;
+        }
+        .book-title-link:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
-<body>
+<body class="bg-body-tertiary min-vh-100 d-flex flex-column">
 
-    <!-- Navigation -->
-    <nav class="navbar">
-        <a href="/auth/dashboard" class="navbar-brand">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+<!-- Top Navigation -->
+<nav class="navbar navbar-expand-lg bg-body border-bottom sticky-top shadow-sm py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/dashboard">
+            <i class="bi bi-book-half fs-4 text-primary"></i>
             Virtual Bookstore
         </a>
-        <div class="navbar-actions">
-            <span class="user-greeting" id="user-greeting">Welcome!</span>
-            <button class="logout-btn" onclick="logout()">Logout</button>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-body-secondary small fw-medium" id="user-greeting">Welcome!</span>
+            <button class="btn btn-outline-danger btn-sm px-3" onclick="logout()">
+                <i class="bi bi-box-arrow-right me-1"></i>Logout
+            </button>
         </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="container my-4 flex-grow-1">
+
+    <!-- Hero Banner -->
+    <div class="p-4 p-md-5 mb-4 rounded-4 text-white shadow-sm" style="background: linear-gradient(135deg, #1e232d, #374151);">
+        <h1 class="display-6 fw-bold mb-2">Discover Your Next Favorite Book</h1>
+        <p class="lead text-white-50 mb-0 fs-6">Explore our curated collection of bestsellers, classics, and new arrivals.</p>
+    </div>
+
+    <!-- Search & Filter Bar -> Calls GET /api/books/search -->
+    <div class="card border shadow-sm rounded-3 mb-4">
+        <div class="card-body p-3">
+            <form id="searchForm" class="row g-2 align-items-center">
+                <div class="col-12 col-md-4">
+                    <div class="input-group">
+                        <span class="input-group-text bg-body"><i class="bi bi-search"></i></span>
+                        <input type="text" id="keywordInput" class="form-control" placeholder="Search title or author...">
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-3">
+                    <input type="text" id="categoryInput" class="form-control" placeholder="Category (e.g. Fiction)">
+                </div>
+                <div class="col-6 col-sm-3 col-md-2">
+                    <input type="number" step="0.01" min="0" id="minPriceInput" class="form-control" placeholder="Min Price ($)">
+                </div>
+                <div class="col-6 col-sm-3 col-md-2">
+                    <input type="number" step="0.01" min="0" id="maxPriceInput" class="form-control" placeholder="Max Price ($)">
+                </div>
+                <div class="col-12 col-md-1 d-grid d-md-flex gap-1">
+                    <button type="submit" class="btn btn-dark w-100">Filter</button>
+                    <button type="button" class="btn btn-outline-secondary" title="Reset Filters" onclick="resetSearch()">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Section Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-semibold mb-0">Featured Books</h2>
+        <span class="text-body-secondary small" id="resultsCount">Loading catalog...</span>
+    </div>
+
+    <!-- Dynamic Books Grid -->
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" id="booksGrid">
+        <div class="col-12 text-center py-5 text-body-secondary">
+            <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+            Loading books...
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav class="d-flex justify-content-center align-items-center gap-3 mt-5" aria-label="Catalog pagination">
+        <button class="btn btn-outline-secondary btn-sm px-3" id="prevBtn" onclick="changePage(-1)" disabled>
+            <i class="bi bi-chevron-left"></i> Previous
+        </button>
+        <span class="text-body-secondary small fw-medium" id="pageIndicator">Page 1 of 1</span>
+        <button class="btn btn-outline-secondary btn-sm px-3" id="nextBtn" onclick="changePage(1)" disabled>
+            Next <i class="bi bi-chevron-right"></i>
+        </button>
     </nav>
 
-    <!-- Main Content -->
-    <main class="container">
-        
-        <!-- Hero Banner -->
-        <div class="hero">
-            <h1>Discover Your Next Favorite Book</h1>
-            <p>Explore our curated collection of bestsellers, classics, and new arrivals.</p>
-        </div>
+</main>
 
-        <!-- Books Section -->
-        <h2 class="section-title">Featured Books</h2>
-        
-        <div class="books-grid">
-            <!-- Book 1 -->
-            <div class="book-card">
-                <div class="book-cover">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+<!-- Book Details Modal -> Calls GET /api/books/{id} -->
+<div class="modal fade" id="bookDetailsModal" tabindex="-1" aria-labelledby="modalBookTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom-0 pb-0">
+                <div>
+                    <span class="badge bg-primary-subtle text-primary-emphasis mb-1" id="modalBookCategory">Category</span>
+                    <h5 class="modal-title fw-bold" id="modalBookTitle">Book Title</h5>
+                    <p class="text-body-secondary small mb-0" id="modalBookAuthor">by Author</p>
                 </div>
-                <div class="book-info">
-                    <div class="book-title">Spring Boot in Action</div>
-                    <div class="book-author">Craig Walls</div>
-                    <div class="book-price">$39.99</div>
-                    <button class="btn-buy">Add to Cart</button>
-                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-
-            <!-- Book 2 -->
-            <div class="book-card">
-                <div class="book-cover">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                </div>
-                <div class="book-info">
-                    <div class="book-title">Clean Architecture</div>
-                    <div class="book-author">Robert C. Martin</div>
-                    <div class="book-price">$45.00</div>
-                    <button class="btn-buy">Add to Cart</button>
-                </div>
+            <div class="modal-body">
+                <div class="mb-3" id="modalStockBadge"></div>
+                <p class="text-body-secondary small mb-0" id="modalBookDescription" style="line-height: 1.6;"></p>
             </div>
-
-            <!-- Book 3 -->
-            <div class="book-card">
-                <div class="book-cover">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                </div>
-                <div class="book-info">
-                    <div class="book-title">Effective Java</div>
-                    <div class="book-author">Joshua Bloch</div>
-                    <div class="book-price">$52.50</div>
-                    <button class="btn-buy">Add to Cart</button>
-                </div>
-            </div>
-
-            <!-- Book 4 -->
-            <div class="book-card">
-                <div class="book-cover">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                </div>
-                <div class="book-info">
-                    <div class="book-title">Design Patterns</div>
-                    <div class="book-author">Erich Gamma</div>
-                    <div class="book-price">$49.99</div>
-                    <button class="btn-buy">Add to Cart</button>
-                </div>
+            <div class="modal-footer justify-content-between">
+                <span class="fs-4 fw-bold text-primary" id="modalBookPrice">$0.00</span>
+                <button type="button" class="btn btn-dark px-4" id="modalAddToCartBtn">Add to Cart</button>
             </div>
         </div>
-    </main>
+    </div>
+</div>
 
-    <!-- Security Script -->
-    <script>
-        // 1. Verify the user is logged in
-        const token = localStorage.getItem('userToken');
-        
-        if (!token) {
-            // If no token, kick them back to login
-            window.location.href = '/auth/login';
-        }
+<!-- Bootstrap 5.3 JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-        // 2. Fetch user data to show their name/email (Assuming you have an /auth/me endpoint)
-        // If you don't have one yet, this will gracefully fail, and the UI will still load.
-        async function loadUserProfile() {
-            try {
-                const response = await fetch('/api/auth/me', {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': 'Bearer ' + token,
-                        'Content-Type': 'application/json'
-                    }
-                });
+<!-- Security & Catalog Script -->
+<script>
+    // Sync Bootstrap theme with system dark/light preference
+    const applySystemTheme = () => {
+        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+    };
+    applySystemTheme();
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySystemTheme);
 
-                if (response.ok) {
-                    const data = await response.json();
-                    document.getElementById('user-greeting').textContent = 'Welcome, ' + data.name + '!';
-                } else if (response.status === 401 || response.status === 403) {
-                    logout();
+    // 1. Verify the user is logged in
+    const token = localStorage.getItem('userToken');
+    if (!token) {
+        window.location.href = '/auth/login';
+    }
+
+    let currentPage = 0;
+    let totalPages = 1;
+    let isSearchMode = false;
+    const detailsModal = new bootstrap.Modal(document.getElementById('bookDetailsModal'));
+
+    // 2. Fetch user profile
+    async function loadUserProfile() {
+        try {
+            const response = await fetch('/api/auth/me', {
+                method: 'GET',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
                 }
-            } catch (e) {
-                console.error("Could not fetch profile", e);
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                document.getElementById('user-greeting').textContent = 'Welcome, ' + data.name + '!';
+            } else if (response.status === 401 || response.status === 403) {
+                logout();
             }
+        } catch (e) {
+            console.error("Could not fetch profile", e);
+        }
+    }
+
+    // 3. Load or search books from /api/books
+    async function loadBooks(page = 0) {
+        currentPage = page;
+        const size = 12;
+        let url;
+
+        if (isSearchMode) {
+            const params = new URLSearchParams({ page, size });
+            const keyword = document.getElementById('keywordInput').value.trim();
+            const category = document.getElementById('categoryInput').value.trim();
+            const minPrice = document.getElementById('minPriceInput').value;
+            const maxPrice = document.getElementById('maxPriceInput').value;
+
+            if (keyword) params.append('keyword', keyword);
+            if (category) params.append('category', category);
+            if (minPrice) params.append('minPrice', minPrice);
+            if (maxPrice) params.append('maxPrice', maxPrice);
+
+            url = `/api/books/search?${params.toString()}`;
+        } else {
+            url = `/api/books?page=${page}&size=${size}&sortBy=title&sortDir=asc`;
         }
 
-        // 3. Logout function
-        if (!token) {
-            window.location.href = '/auth/login'; // Still goes to auth to login
+        try {
+            const res = await fetch(url, {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+            renderBooks(data);
+        } catch (err) {
+            document.getElementById('booksGrid').innerHTML =
+                `<div class="col-12"><div class="alert alert-danger">Failed to load books from server.</div></div>`;
+        }
+    }
+
+    // 4. Render Bootstrap book cards with Out of Stock badges
+    function renderBooks(data) {
+        const grid = document.getElementById('booksGrid');
+        const books = data.content || data.items || data.data || [];
+        totalPages = data.totalPages ?? 1;
+        const totalElements = data.totalElements ?? books.length;
+
+        document.getElementById('resultsCount').textContent = `${totalElements} book(s) available`;
+        document.getElementById('pageIndicator').textContent = `Page ${currentPage + 1} of ${Math.max(totalPages, 1)}`;
+        document.getElementById('prevBtn').disabled = currentPage <= 0;
+        document.getElementById('nextBtn').disabled = currentPage + 1 >= totalPages;
+
+        if (books.length === 0) {
+            grid.innerHTML = `<div class="col-12 text-center py-5 text-body-secondary">No books found matching your filters.</div>`;
+            return;
         }
 
-        function logout() {
-            localStorage.removeItem('userToken');
-            localStorage.removeItem('refreshToken');
-            window.location.href = '/auth/login';
-        }
+        grid.innerHTML = books.map(book => {
+            const isOutOfStock = (book.stockQuantity ?? 0) <= 0;
+            return `
+                    <div class="col">
+                        <div class="card h-100 book-card shadow-sm rounded-3 overflow-hidden">
+                            <div class="book-cover bg-body-secondary d-flex align-items-center justify-content-center position-relative text-body-secondary"
+                                 onclick="openBookDetails('${book.id}')">
+                                ${book.category
+                ? `<span class="badge text-bg-light position-absolute top-0 start-0 m-2 shadow-sm">${escapeHtml(book.category)}</span>`
+                : ''}
+                                ${isOutOfStock
+                ? `<span class="badge text-bg-danger position-absolute top-0 end-0 m-2 shadow-sm">Out of Stock</span>`
+                : ''}
+                                <i class="bi bi-journal-bookmark fs-1"></i>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title fw-semibold mb-1 book-title-link" onclick="openBookDetails('${book.id}')">
+                                    ${escapeHtml(book.title)}
+                                </h6>
+                                <p class="card-text text-body-secondary small mb-3">${escapeHtml(book.author)}</p>
+                                <div class="mt-auto">
+                                    <div class="fs-5 fw-bold text-primary mb-2">$${Number(book.price || 0).toFixed(2)}</div>
+                                    <button class="btn ${isOutOfStock ? 'btn-secondary' : 'btn-dark'} w-100 btn-sm py-2 fw-medium"
+                                            ${isOutOfStock ? 'disabled' : ''}
+                                            onclick="addToCart('${book.id}')">
+                                        ${isOutOfStock ? 'Out of Stock' : '<i class="bi bi-cart-plus me-1"></i>Add to Cart'}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+        }).join('');
+    }
 
-        loadUserProfile();
-    </script>
+    // 5. Open Book Details Modal -> GET /api/books/{id}
+    async function openBookDetails(id) {
+        try {
+            const res = await fetch(`/api/books/${id}`, {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            if (!res.ok) return;
+            const book = await res.json();
+            const isOutOfStock = (book.stockQuantity ?? 0) <= 0;
+
+            document.getElementById('modalBookCategory').textContent = book.category || 'General';
+            document.getElementById('modalBookTitle').textContent = book.title;
+            document.getElementById('modalBookAuthor').textContent = 'by ' + book.author;
+            document.getElementById('modalBookDescription').textContent = book.description || 'No description available for this book.';
+            document.getElementById('modalBookPrice').textContent = '$' + Number(book.price || 0).toFixed(2);
+
+            document.getElementById('modalStockBadge').innerHTML = isOutOfStock
+                ? `<span class="badge bg-danger-subtle text-danger-emphasis">Out of Stock</span>`
+                : `<span class="badge bg-success-subtle text-success-emphasis">In Stock (${book.stockQuantity} left)</span>`;
+
+            const addBtn = document.getElementById('modalAddToCartBtn');
+            addBtn.disabled = isOutOfStock;
+            addBtn.className = isOutOfStock ? 'btn btn-secondary px-4' : 'btn btn-dark px-4';
+            addBtn.textContent = isOutOfStock ? 'Out of Stock' : 'Add to Cart';
+            addBtn.onclick = () => addToCart(book.id);
+
+            detailsModal.show();
+        } catch (e) {
+            console.error("Failed to fetch book details", e);
+        }
+    }
+
+    function addToCart(bookId) {
+        alert('Added book ' + bookId + ' to cart!');
+    }
+
+    document.getElementById('searchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        isSearchMode = true;
+        loadBooks(0);
+    });
+
+    function resetSearch() {
+        document.getElementById('searchForm').reset();
+        isSearchMode = false;
+        loadBooks(0);
+    }
+
+    function changePage(delta) {
+        const next = currentPage + delta;
+        if (next >= 0 && next < totalPages) loadBooks(next);
+    }
+
+    function logout() {
+        localStorage.removeItem('userToken');
+        localStorage.removeItem('refreshToken');
+        window.location.href = '/auth/login';
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>"']/g, m => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+    }
+
+    loadUserProfile();
+    loadBooks(0);
+</script>
 </body>
 </html>

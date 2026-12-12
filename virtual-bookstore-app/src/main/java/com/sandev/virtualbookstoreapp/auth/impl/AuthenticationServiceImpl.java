@@ -49,15 +49,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 )
         );
         final User user = (User) authentication.getPrincipal();
-        final String accessToken = this.jwtService.generateAccessToken(user.getUsername());
-        final String refreshToken = this.jwtService.generateRefreshToken(user.getUsername());
-        final String tokenType = "Bearer";
-
-        return AuthenticationResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .tokenType(tokenType)
-                .build();
+        return generateTokens(user);
     }
 
     @Override
@@ -94,7 +86,18 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 .build();
     }
 
+    @Override
+    public AuthenticationResponse generateTokens(final User user) {
+        final String accessToken = this.jwtService.generateAccessToken(user.getUsername());
+        final String refreshToken = this.jwtService.generateRefreshToken(user.getUsername());
+        final String tokenType = "Bearer";
 
+        return AuthenticationResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .tokenType(tokenType)
+                .build();
+    }
 
     private void checkPhoneNumberExists(final String phoneNumber) {
         final boolean phoneNumberExists = this.userRepository.existsByPhoneNumber(phoneNumber);
