@@ -37,7 +37,20 @@
             Virtual Bookstore
         </a>
         <div class="d-flex align-items-center gap-3">
-            <span class="text-body-secondary small fw-medium" id="user-greeting">Welcome!</span>
+            <span class="text-body-secondary small fw-medium d-none d-sm-inline" id="user-greeting">Welcome!</span>
+
+            <!-- Shopping Cart Trigger Button -->
+            <button class="btn btn-outline-primary btn-sm position-relative px-3"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#cartOffcanvas"
+                    aria-controls="cartOffcanvas">
+                <i class="bi bi-cart3 me-1"></i>Cart
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartBadge">
+                    0
+                </span>
+            </button>
+
             <button class="btn btn-outline-danger btn-sm px-3" onclick="logout()">
                 <i class="bi bi-box-arrow-right me-1"></i>Logout
             </button>
@@ -134,10 +147,63 @@
     </div>
 </div>
 
+<!-- Shopping Cart Offcanvas Drawer -> Wired to /api/cart -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas" aria-labelledby="cartOffcanvasLabel">
+    <div class="offcanvas-header border-bottom">
+        <h5 class="offcanvas-title fw-bold d-flex align-items-center gap-2" id="cartOffcanvasLabel">
+            <i class="bi bi-cart3 text-primary"></i>Shopping Cart
+        </h5>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 d-none" id="clearCartBtn" onclick="clearCart()">
+                Clear
+            </button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <div class="offcanvas-body d-flex flex-column">
+        <!-- Stock Ceiling / Validation Error Banner -->
+        <div id="cartAlert" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+        <!-- Cart Items List -->
+        <div id="cartItemsList" class="flex-grow-1 overflow-auto pe-1">
+            <div class="text-center text-body-secondary my-5 py-4">
+                <i class="bi bi-cart-x fs-1 d-block mb-2"></i>
+                <p class="mb-0">Your cart is empty.</p>
+            </div>
+        </div>
+
+        <!-- Subtotal & Checkout Footer -->
+        <div class="border-top pt-3 mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-body-secondary small">Total Items</span>
+                <span class="fw-semibold small" id="cartTotalItems">0</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-semibold">Subtotal</span>
+                <span class="fs-4 fw-bold text-primary" id="cartSubtotal">$0.00</span>
+            </div>
+            <button type="button" class="btn btn-dark w-100 py-2 fw-semibold" id="checkoutBtn" disabled onclick="proceedToCheckout()">
+                <i class="bi bi-bag-check me-1"></i>Proceed to Checkout
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification for Quick Cart Feedback -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="cartToast" class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body" id="cartToastBody">Added to cart!</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
 <!-- Bootstrap 5.3 JS Bundle -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Security & Catalog Script -->
+<!-- Security, Catalog & Cart Script -->
 <script>
     // Sync Bootstrap theme with system dark/light preference
     const applySystemTheme = () => {
@@ -156,17 +222,28 @@
     let currentPage = 0;
     let totalPages = 1;
     let isSearchMode = false;
+
     const detailsModal = new bootstrap.Modal(document.getElementById('bookDetailsModal'));
+    const cartOffcanvas = bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('cartOffcanvas'));
+    const cartToast = bootstrap.Toast.getOrCreateInstance(document.getElementById('cartToast'), { delay: 2200 });
+
+    function authHeaders(json = false) {
+        const headers = { 'Authorization': 'Bearer ' + token };
+        if (json) headers['Content-Type'] = 'application/json';
+        return headers;
+    }
+
+    function showToast(msg) {
+        document.getElementById('cartToastBody').textContent = msg;
+        cartToast.show();
+    }
 
     // 2. Fetch user profile
     async function loadUserProfile() {
         try {
             const response = await fetch('/api/auth/me', {
                 method: 'GET',
-                headers: {
-                    'Authorization': 'Bearer ' + token,
-                    'Content-Type': 'application/json'
-                }
+                headers: authHeaders(true)
             });
 
             if (response.ok) {
@@ -204,9 +281,7 @@
         }
 
         try {
-            const res = await fetch(url, {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
+            const res = await fetch(url, { headers: authHeaders(false) });
             const data = await res.json();
             renderBooks(data);
         } catch (err) {
@@ -235,44 +310,42 @@
         grid.innerHTML = books.map(book => {
             const isOutOfStock = (book.stockQuantity ?? 0) <= 0;
             return `
-                    <div class="col">
-                        <div class="card h-100 book-card shadow-sm rounded-3 overflow-hidden">
-                            <div class="book-cover bg-body-secondary d-flex align-items-center justify-content-center position-relative text-body-secondary"
-                                 onclick="openBookDetails('${book.id}')">
-                                ${book.category
+                <div class="col">
+                    <div class="card h-100 book-card shadow-sm rounded-3 overflow-hidden">
+                        <div class="book-cover bg-body-secondary d-flex align-items-center justify-content-center position-relative text-body-secondary"
+                             onclick="openBookDetails('${book.id}')">
+                            ${book.category
                 ? `<span class="badge text-bg-light position-absolute top-0 start-0 m-2 shadow-sm">${escapeHtml(book.category)}</span>`
                 : ''}
-                                ${isOutOfStock
+                            ${isOutOfStock
                 ? `<span class="badge text-bg-danger position-absolute top-0 end-0 m-2 shadow-sm">Out of Stock</span>`
                 : ''}
-                                <i class="bi bi-journal-bookmark fs-1"></i>
-                            </div>
-                            <div class="card-body d-flex flex-column">
-                                <h6 class="card-title fw-semibold mb-1 book-title-link" onclick="openBookDetails('${book.id}')">
-                                    ${escapeHtml(book.title)}
-                                </h6>
-                                <p class="card-text text-body-secondary small mb-3">${escapeHtml(book.author)}</p>
-                                <div class="mt-auto">
-                                    <div class="fs-5 fw-bold text-primary mb-2">$${Number(book.price || 0).toFixed(2)}</div>
-                                    <button class="btn ${isOutOfStock ? 'btn-secondary' : 'btn-dark'} w-100 btn-sm py-2 fw-medium"
-                                            ${isOutOfStock ? 'disabled' : ''}
-                                            onclick="addToCart('${book.id}')">
-                                        ${isOutOfStock ? 'Out of Stock' : '<i class="bi bi-cart-plus me-1"></i>Add to Cart'}
-                                    </button>
-                                </div>
+                            <i class="bi bi-journal-bookmark fs-1"></i>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title fw-semibold mb-1 book-title-link" onclick="openBookDetails('${book.id}')">
+                                ${escapeHtml(book.title)}
+                            </h6>
+                            <p class="card-text text-body-secondary small mb-3">${escapeHtml(book.author)}</p>
+                            <div class="mt-auto">
+                                <div class="fs-5 fw-bold text-primary mb-2">$${Number(book.price || 0).toFixed(2)}</div>
+                                <button class="btn ${isOutOfStock ? 'btn-secondary' : 'btn-dark'} w-100 btn-sm py-2 fw-medium"
+                                        ${isOutOfStock ? 'disabled' : ''}
+                                        onclick="addToCart('${book.id}')">
+                                    ${isOutOfStock ? 'Out of Stock' : '<i class="bi bi-cart-plus me-1"></i>Add to Cart'}
+                                </button>
                             </div>
                         </div>
                     </div>
-                `;
+                </div>
+            `;
         }).join('');
     }
 
     // 5. Open Book Details Modal -> GET /api/books/{id}
     async function openBookDetails(id) {
         try {
-            const res = await fetch(`/api/books/${id}`, {
-                headers: { 'Authorization': 'Bearer ' + token }
-            });
+            const res = await fetch(`/api/books/${id}`, { headers: authHeaders(false) });
             if (!res.ok) return;
             const book = await res.json();
             const isOutOfStock = (book.stockQuantity ?? 0) <= 0;
@@ -291,7 +364,10 @@
             addBtn.disabled = isOutOfStock;
             addBtn.className = isOutOfStock ? 'btn btn-secondary px-4' : 'btn btn-dark px-4';
             addBtn.textContent = isOutOfStock ? 'Out of Stock' : 'Add to Cart';
-            addBtn.onclick = () => addToCart(book.id);
+            addBtn.onclick = () => {
+                detailsModal.hide();
+                addToCart(book.id);
+            };
 
             detailsModal.show();
         } catch (e) {
@@ -299,8 +375,165 @@
         }
     }
 
-    function addToCart(bookId) {
-        alert('Added book ' + bookId + ' to cart!');
+    // 6. Shopping Cart Operations -> /api/cart
+    async function loadCart() {
+        try {
+            const res = await fetch('/api/cart', { headers: authHeaders(false) });
+            if (res.ok) {
+                const cart = await res.json();
+                renderCart(cart);
+            } else if (res.status === 401 || res.status === 403) {
+                logout();
+            }
+        } catch (e) {
+            console.error('Failed to load cart', e);
+        }
+    }
+
+    async function addToCart(bookId) {
+        try {
+            const res = await fetch('/api/cart/items', {
+                method: 'POST',
+                headers: authHeaders(true),
+                body: JSON.stringify({ bookId: bookId, quantity: 1 })
+            });
+
+            if (res.ok) {
+                const cart = await res.json();
+                hideCartError();
+                renderCart(cart);
+                showToast('Book added to cart!');
+                cartOffcanvas.show();
+            } else {
+                const err = await res.json().catch(() => ({}));
+                showCartError(err.message || 'Cannot add more than available stock.');
+                cartOffcanvas.show();
+            }
+        } catch (e) {
+            console.error('Add to cart failed', e);
+        }
+    }
+
+    async function updateCartQty(bookId, newQty) {
+        try {
+            const res = await fetch(`/api/cart/items/${encodeURIComponent(bookId)}?quantity=${newQty}`, {
+                method: 'PATCH',
+                headers: authHeaders(false)
+            });
+
+            if (res.ok) {
+                const cart = await res.json();
+                hideCartError();
+                renderCart(cart);
+            } else {
+                const err = await res.json().catch(() => ({}));
+                showCartError(err.message || 'Stock limit reached.');
+            }
+        } catch (e) {
+            console.error('Update cart quantity failed', e);
+        }
+    }
+
+    async function removeCartItem(bookId) {
+        try {
+            const res = await fetch(`/api/cart/items/${encodeURIComponent(bookId)}`, {
+                method: 'DELETE',
+                headers: authHeaders(false)
+            });
+
+            if (res.ok) {
+                const cart = await res.json();
+                hideCartError();
+                renderCart(cart);
+                showToast('Item removed from cart.');
+            }
+        } catch (e) {
+            console.error('Remove item failed', e);
+        }
+    }
+
+    async function clearCart() {
+        try {
+            const res = await fetch('/api/cart', {
+                method: 'DELETE',
+                headers: authHeaders(false)
+            });
+
+            if (res.status === 204 || res.ok) {
+                hideCartError();
+                renderCart({ items: [], totalItems: 0, subtotal: 0 });
+                showToast('Cart cleared.');
+            }
+        } catch (e) {
+            console.error('Clear cart failed', e);
+        }
+    }
+
+    function renderCart(cart) {
+        const items = cart.items || [];
+        const totalItems = cart.totalItems ?? 0;
+        const subtotal = Number(cart.subtotal || 0).toFixed(2);
+
+        document.getElementById('cartBadge').textContent = totalItems;
+        document.getElementById('cartTotalItems').textContent = totalItems;
+        document.getElementById('cartSubtotal').textContent = '$' + subtotal;
+        document.getElementById('checkoutBtn').disabled = items.length === 0;
+        document.getElementById('clearCartBtn').classList.toggle('d-none', items.length === 0);
+
+        const listContainer = document.getElementById('cartItemsList');
+        if (items.length === 0) {
+            listContainer.innerHTML = `
+                <div class="text-center text-body-secondary my-5 py-4">
+                    <i class="bi bi-cart-x fs-1 d-block mb-2"></i>
+                    <p class="mb-0">Your cart is empty.</p>
+                </div>`;
+            return;
+        }
+
+        listContainer.innerHTML = items.map(item => {
+            const atStockLimit = item.quantity >= item.availableStock;
+            return `
+                <div class="card mb-2 border shadow-sm">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <h6 class="fw-semibold mb-0 small">${escapeHtml(item.title)}</h6>
+                            <button class="btn btn-link text-danger p-0 ms-2" title="Remove item"
+                                    onclick="removeCartItem('${item.bookId}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                        <div class="text-body-secondary small mb-2">
+                            $${Number(item.unitPrice || 0).toFixed(2)} each · ${item.availableStock} in stock
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Quantity controls">
+                                <button type="button" class="btn btn-outline-secondary"
+                                        onclick="updateCartQty('${item.bookId}', ${item.quantity - 1})">−</button>
+                                <span class="btn btn-outline-secondary disabled text-body fw-semibold px-3">${item.quantity}</span>
+                                <button type="button" class="btn btn-outline-secondary"
+                                        ${atStockLimit ? 'disabled title="Maximum available stock reached"' : ''}
+                                        onclick="updateCartQty('${item.bookId}', ${item.quantity + 1})">+</button>
+                            </div>
+                            <span class="fw-bold text-primary">$${Number(item.lineSubtotal || 0).toFixed(2)}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function showCartError(msg) {
+        const alertBox = document.getElementById('cartAlert');
+        alertBox.textContent = msg;
+        alertBox.classList.remove('d-none');
+    }
+
+    function hideCartError() {
+        document.getElementById('cartAlert').classList.add('d-none');
+    }
+
+    function proceedToCheckout() {
+        alert('Ready for checkout! Subtotal: ' + document.getElementById('cartSubtotal').textContent);
     }
 
     document.getElementById('searchForm').addEventListener('submit', (e) => {
@@ -333,8 +566,10 @@
         }[m]));
     }
 
+    // Initial page load
     loadUserProfile();
     loadBooks(0);
+    loadCart();
 </script>
 </body>
 </html>
