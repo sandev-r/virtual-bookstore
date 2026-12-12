@@ -3,6 +3,7 @@ package com.sandev.virtualbookstoreapp.security;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -47,8 +48,7 @@ public class SecurityConfig {
             "/admin/books",
             "/api/admin/login",
             "/error",
-            "/favicon.ico",
-            "/api/books/**"
+            "/favicon.ico"
     };
     private final JwtFilter jwtFilter;
 
@@ -60,6 +60,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
                         .requestMatchers(PUBLIC_URLS)
                         .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/books/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest()
                         .authenticated()

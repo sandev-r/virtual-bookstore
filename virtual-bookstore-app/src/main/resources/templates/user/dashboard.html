@@ -128,9 +128,9 @@
 
 </main>
 
-<!-- Book Details Modal -> Calls GET /api/books/{id} -->
+<!-- Book Details, Ratings & Reviews Modal -> Calls GET /api/books/{id} & /api/books/{id}/reviews -->
 <div class="modal fade" id="bookDetailsModal" tabindex="-1" aria-labelledby="modalBookTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content rounded-4 border-0 shadow">
             <div class="modal-header border-bottom-0 pb-0">
                 <div>
@@ -141,8 +141,48 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <div class="mb-3" id="modalStockBadge"></div>
-                <p class="text-body-secondary small mb-0" id="modalBookDescription" style="line-height: 1.6;"></p>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <div id="modalStockBadge"></div>
+                    <div class="d-flex align-items-center gap-1 small" id="modalAverageRating">
+                        <span class="text-warning"><i class="bi bi-star"></i></span>
+                        <span class="fw-semibold">0.0</span>
+                        <span class="text-body-secondary">(0 reviews)</span>
+                    </div>
+                </div>
+
+                <p class="text-body-secondary small mb-4" id="modalBookDescription" style="line-height: 1.6;"></p>
+
+                <hr>
+
+                <!-- Submit / Update Review Form -->
+                <h6 class="fw-bold mb-2">Write a Review</h6>
+                <div id="reviewAlert" class="alert alert-danger py-2 small d-none" role="alert"></div>
+                <form id="reviewForm" class="mb-4">
+                    <div class="row g-2 mb-2">
+                        <div class="col-12 col-sm-4">
+                            <select id="reviewRatingInput" class="form-select form-select-sm" aria-label="Select rating" required>
+                                <option value="5" selected>★★★★★ (5 - Excellent)</option>
+                                <option value="4">★★★★☆ (4 - Good)</option>
+                                <option value="3">★★★☆☆ (3 - Average)</option>
+                                <option value="2">★★☆☆☆ (2 - Fair)</option>
+                                <option value="1">★☆☆☆☆ (1 - Poor)</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-sm-8">
+                            <input type="text" id="reviewCommentInput" class="form-control form-control-sm"
+                                   maxlength="1000" placeholder="Share your thoughts about this book...">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary btn-sm px-3" id="submitReviewBtn">
+                        <i class="bi bi-send me-1"></i>Post Review
+                    </button>
+                </form>
+
+                <!-- Customer Reviews List -->
+                <h6 class="fw-bold mb-2">Customer Reviews</h6>
+                <div id="modalReviewsList">
+                    <p class="text-body-secondary small mb-0">Loading reviews...</p>
+                </div>
             </div>
             <div class="modal-footer justify-content-between">
                 <span class="fs-4 fw-bold text-primary" id="modalBookPrice">$0.00</span>
@@ -225,7 +265,7 @@
 <!-- Bootstrap 5.3 JS Bundle -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- Security, Catalog, Cart & Orders Script -->
+<!-- Security, Catalog, Reviews, Cart & Orders Script -->
 <script>
     // Sync Bootstrap theme with system dark/light preference
     const applySystemTheme = () => {
@@ -244,6 +284,7 @@
     let currentPage = 0;
     let totalPages = 1;
     let isSearchMode = false;
+    let activeReviewBookId = null;
 
     const detailsModal = new bootstrap.Modal(document.getElementById('bookDetailsModal'));
     const orderHistoryModal = new bootstrap.Modal(document.getElementById('orderHistoryModal'));
@@ -365,13 +406,20 @@
         }).join('');
     }
 
-    // 5. Open Book Details Modal -> GET /api/books/{id}
+    // 5. Open Book Details, Average Rating & Reviews Modal -> GET /api/books/{id}
     async function openBookDetails(id) {
         try {
             const res = await fetch(`/api/books/${id}`, { headers: authHeaders(false) });
             if (!res.ok) return;
             const book = await res.json();
             const isOutOfStock = (book.stockQuantity ?? 0) <= 0;
+
+            activeReviewBookId = book.id;
+            document.getElementById('reviewAlert').classList.add('d-none');
+            document.getElementById('reviewCommentInput').value = '';
+            document.getElementById('reviewRatingInput').value = '5';
+            document.getElementById('modalReviewsList').innerHTML =
+                `<p class="text-body-secondary small mb-0">Loading reviews...</p>`;
 
             document.getElementById('modalBookCategory').textContent = book.category || 'General';
             document.getElementById('modalBookTitle').textContent = book.title;
@@ -393,10 +441,108 @@
             };
 
             detailsModal.show();
+            loadBookReviews(book.id);
         } catch (e) {
             console.error("Failed to fetch book details", e);
         }
     }
+
+    // 5b. Book Ratings & Reviews -> /api/books/{bookId}/reviews
+    function renderStars(rating) {
+        const full = Math.round(rating || 0);
+        let html = '';
+        for (let i = 1; i <= 5; i++) {
+            html += i <= full
+                ? '<i class="bi bi-star-fill text-warning"></i>'
+                : '<i class="bi bi-star text-warning"></i>';
+        }
+        return html;
+    }
+
+    async function loadBookReviews(bookId) {
+        try {
+            const res = await fetch(`/api/books/${encodeURIComponent(bookId)}/reviews`, {
+                headers: authHeaders(false)
+            });
+            if (!res.ok) return;
+            const summary = await res.json();
+            renderReviewsSummary(summary);
+        } catch (e) {
+            console.error('Failed to load reviews', e);
+            document.getElementById('modalReviewsList').innerHTML =
+                `<p class="text-danger small mb-0">Failed to load reviews.</p>`;
+        }
+    }
+
+    function renderReviewsSummary(summary) {
+        const avg = Number(summary.averageRating || 0).toFixed(1);
+        const count = summary.totalReviews ?? 0;
+
+        document.getElementById('modalAverageRating').innerHTML = `
+            ${renderStars(summary.averageRating)}
+            <span class="fw-semibold ms-1">${avg}</span>
+            <span class="text-body-secondary">(${count} review${count === 1 ? '' : 's'})</span>
+        `;
+
+        const list = document.getElementById('modalReviewsList');
+        const reviews = summary.reviews || [];
+        if (reviews.length === 0) {
+            list.innerHTML = `<p class="text-body-secondary small mb-0">No reviews yet. Be the first to rate this book!</p>`;
+            return;
+        }
+
+        list.innerHTML = reviews.map(r => `
+            <div class="border rounded-3 p-2 px-3 mb-2 bg-body-tertiary">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="fw-semibold small">${escapeHtml(r.reviewerName || 'Reader')}</span>
+                    <span class="small">${renderStars(r.rating)}</span>
+                </div>
+                ${r.comment ? `<p class="small text-body-secondary mb-1">${escapeHtml(r.comment)}</p>` : ''}
+                <div class="text-body-tertiary" style="font-size: 11px;">
+                    ${r.createdAt ? new Date(r.createdAt).toLocaleDateString() : ''}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeReviewBookId) return;
+
+        const btn = document.getElementById('submitReviewBtn');
+        const alertBox = document.getElementById('reviewAlert');
+        alertBox.classList.add('d-none');
+        btn.disabled = true;
+
+        try {
+            const rating = parseInt(document.getElementById('reviewRatingInput').value, 10);
+            const comment = document.getElementById('reviewCommentInput').value;
+
+            const res = await fetch(`/api/books/${encodeURIComponent(activeReviewBookId)}/reviews`, {
+                method: 'POST',
+                headers: authHeaders(true),
+                body: JSON.stringify({ rating, comment })
+            });
+
+            if (res.ok) {
+                const updatedSummary = await res.json();
+                renderReviewsSummary(updatedSummary);
+                document.getElementById('reviewCommentInput').value = '';
+                showToast('Review submitted!');
+            } else if (res.status === 401 || res.status === 403) {
+                logout();
+            } else {
+                const err = await res.json().catch(() => ({}));
+                alertBox.textContent = err.message || 'Could not submit review. Please check your rating.';
+                alertBox.classList.remove('d-none');
+            }
+        } catch (err) {
+            alertBox.textContent = 'Network error while submitting review.';
+            alertBox.classList.remove('d-none');
+        } finally {
+            btn.disabled = false;
+        }
+    });
 
     // 6. Shopping Cart Operations -> /api/cart
     async function loadCart() {
@@ -573,8 +719,8 @@
                 renderCart({ items: [], totalItems: 0, subtotal: 0 });
                 cartOffcanvas.hide();
                 showToast(`Order placed! Total: $${Number(order.totalAmount || 0).toFixed(2)}`);
-                loadBooks(currentPage); // Refresh book grid stock & Out of Stock badges
-                openOrderHistory();     // Open order receipt immediately
+                loadBooks(currentPage);
+                openOrderHistory();
             } else {
                 const err = await res.json().catch(() => ({}));
                 showCartError(err.message || 'Checkout failed due to stock availability. Please review your cart.');
